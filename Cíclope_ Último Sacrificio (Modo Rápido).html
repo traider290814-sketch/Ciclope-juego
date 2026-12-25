@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cíclope: Último Sacrificio (Modo Rápido)</title>
+    <style>
+        /* Reseteo y pantalla completa sin scroll */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #090308;
+            color: #f1f5f9;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            touch-action: none;
+        }
+
+        #scene {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            cursor: crosshair;
+        }
+
+        /* HUD superior limpio en español */
+        .hud {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 14px;
+            background: linear-gradient(180deg, rgba(10, 3, 9, 0.9) 0%, rgba(10, 3, 9, 0.0) 100%);
+            pointer-events: none;
+        }
+
+        .hud-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            pointer-events: auto;
+        }
+
+        .title {
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #fda4af;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            text-shadow: 0 2px 10px rgba(255, 20, 60, 0.55);
+            margin-right: 4px;
+        }
+
+        .title-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ff1e42;
+            box-shadow: 0 0 10px #ff1e42;
+        }
+
+        .stat {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: rgba(15, 6, 14, 0.85);
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            color: #e2e8f0;
+        }
+
+        .stat span {
+            color: #ff4d6d;
+            font-weight: 900;
+            margin-left: 4px;
+            font-size: 13px;
+        }
+
+        .btn {
+            appearance: none;
+            border: 1px solid rgba(226, 232, 240, 0.25);
+            background: rgba(17, 8, 16, 0.88);
+            color: #f1f5f9;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 11px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.08s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .btn:hover {
+            background: rgba(50, 14, 30, 0.94);
+            border-color: rgba(251, 113, 133, 0.7);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .speed-group {
+            display: flex;
+            background: rgba(12, 5, 11, 0.9);
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            border-radius: 8px;
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .speed-btn {
+            border: none;
+            background: transparent;
+            color: #cbd5e1;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 9px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+        }
+
+        .speed-btn.active-fast {
+            background: #e11d48;
+            color: #fff;
+            box-shadow: 0 0 10px rgba(225, 29, 72, 0.65);
+        }
+
+        .speed-btn.active-frenetic {
+            background: linear-gradient(135deg, #be123c, #f97316);
+            color: #fff;
+            box-shadow: 0 0 12px rgba(249, 115, 22, 0.8);
+        }
+
+        .btn-overload-active {
+            background: linear-gradient(135deg, #881337, #e11d48, #f59e0b);
+            border-color: #fef08a;
+            color: #ffffff;
+            box-shadow: 0 0 16px rgba(244, 63, 94, 0.85), 0 0 28px rgba(245, 158, 11, 0.45);
+        }
+
+        .btn-sound-on {
+            border-color: #f59e0b;
+            color: #fde047;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
+        }
+
+        .hint {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            pointer-events: none;
+            font-size: 11px;
+            color: rgba(241, 245, 249, 0.82);
+            background: rgba(12, 4, 10, 0.72);
+            border: 1px solid rgba(244, 63, 94, 0.28);
+            padding: 5px 14px;
+            border-radius: 999px;
+            white-space: nowrap;
+            transition: opacity 0.5s ease;
+        }
+
+        @media (max-width: 680px) {
+            .hud {
+                padding: 8px 10px;
+                gap: 6px;
+            }
+            .title {
+                font-size: 11px;
+            }
+            .stat, .btn {
+                font-size: 11px;
+                padding: 5px 8px;
+            }
+            .speed-btn {
+                font-size: 10px;
+                padding: 4px 7px;
+            }
+            .hint {
+                font-size: 10px;
+                padding: 4px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Controles superiores en español -->
+    <header class="hud">
+        <div class="hud-group">
+            <div class="title">
+                <span class="title-dot"></span>
+                Cíclope: Último Sacrificio
+            </div>
+            <div class="stat">Destruidos: <span id="scoreValue">0</span></div>
+            <div class="stat">Oleada: <span id="waveValue">1</span></div>
+        </div>
+
+        <div class="hud-group">
+            <div class="speed-group" role="group" aria-label="Selector de velocidad">
+                <button id="speedFastBtn" class="speed-btn active-fast" type="button">Rápido</button>
+                <button id="speedFreneticBtn" class="speed-btn" type="button">Frenético</button>
+            </div>
+            <button id="overloadBtn" class="btn" type="button">Sobrecarga Final</button>
+            <button id="resetBtn" class="btn" type="button">Reiniciar</button>
+            <button id="soundBtn" class="btn" type="button">Sonido: OFF</button>
+        </div>
+    </header>
+
+    <canvas id="scene"></canvas>
+
+    <div id="hintBar" class="hint">Mueve para apuntar • Mantén clic, toque o Espacio para disparar</div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // Referencias al DOM
+            const canvas = document.getElementById('scene');
+            const ctx = canvas.getContext('2d');
+            const scoreValueEl = document.getElementById('scoreValue');
+            const waveValueEl = document.getElementById('waveValue');
+            const speedFastBtn = document.getElementById('speedFastBtn');
+            const speedFreneticBtn = document.getElementById('speedFreneticBtn');
+            const overloadBtn = document.getElementById('overloadBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const soundBtn = document.getElementById('soundBtn');
+            const hintBar = document.getElementById('hintBar');
+
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+            let groundY = height * 0.80;
+
+            // Estado global de la escena
+            const state = {
+                firing: false,
+                overload: false,
+                speedMode: 'rapido', // 'rapido' | 'frenetico'
+                score: 0,
+                wave: 1,
+                pointerX: width * 0.78,
+                pointerY: height * 0.48,
+                time: 0,
+                shake: 0,
+                soundOn: false,
+                interacted: false,
+                beamHit: null,
+                ambientGlow: 0,
+                spawnTimer: 0
+            };
+
+            // Posición y pivotes de Cíclope en pose arrodillada
+            const cyclops = {
+                x: 150,
+                y: groundY,
+                headX: 162,
+                headY: groundY - 98,
+                visorX: 186,
+                visorY: groundY - 102,
+                angle: -0.14,
+                recoil: 0
+            };
+
+            // Entidades
+            let sentinels = [];
+            let particles = [];
+            let embers = [];
+            let smokePuffs = [];
+            let rings = [];
+            let debrisList = [];
+            let cracks = [];
+
+            // ---------------------------------------------------------
+            // Audio sintetizado con Web Audio API (bajo demanda)
+            // ---------------------------------------------------------
+            const audio = {
+                ctx: null,
+                master: null,
+                oscSub: null,
+                oscSaw: null,
+                oscHigh: null,
+                filter: null,
+                gain: null,
+                active: false,
+
+                init() {
+                    if (this.ctx) return;
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    this.ctx = new AudioCtx();
+                    this.master = this.ctx.createGain();
+                    this.master.gain.value = 0.24;
+                    this.master.connect(this.ctx.destination);
+                },
+
+                startBeam(overload) {
+                    if (!state.soundOn || !this.ctx) return;
+                    if (this.ctx.state === 'suspended') {
+                        this.ctx.resume().catch(function () {});
+                    }
+                    if (this.active) {
+                        this.updateBeam(overload);
+                        return;
+                    }
+                    const now = this.ctx.currentTime;
+                    this.oscSub = this.ctx.createOscillator();
+                    this.oscSaw = this.ctx.createOscillator();
+                    this.oscHigh = this.ctx.createOscillator();
+                    this.filter = this.ctx.createBiquadFilter();
+                    this.gain = this.ctx.createGain();
+
+                    this.oscSub.type = 'sine';
+                    this.oscSaw.type = 'sawtooth';
+                    this.oscHigh.type = 'triangle';
+
+                    this.oscSub.frequency.setValueAtTime(overload ? 58 : 46, now);
+                    this.oscSaw.frequency.setValueAtTime(overload ? 120 : 88, now);
+                    this.oscHigh.frequency.setValueAtTime(overload ? 350 : 225, now);
+
+                    this.filter.type = 'bandpass';
+                    this.filter.frequency.setValueAtTime(overload ? 1050 : 560, now);
+                    this.filter.Q.setValueAtTime(2.6, now);
+
+                    this.gain.gain.setValueAtTime(0.001, now);
+                    this.gain.gain.exponentialRampToValueAtTime(overload ? 0.6 : 0.35, now + 0.05);
+
+                    this.oscSub.connect(this.gain);
+                    this.oscSaw.connect(this.filter);
+                    this.oscHigh.connect(this.filter);
+                    this.filter.connect(this.gain);
+                    this.gain.connect(this.master);
+
+                    this.oscSub.start(now);
+                    this.oscSaw.start(now);
+                    this.oscHigh.start(now);
+                    this.active = true;
+                },
+
+                updateBeam(overload) {
+                    if (!this.active || !this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    const jitter = (Math.random() - 0.5) * 18;
+                    this.oscSub.frequency.setTargetAtTime((overload ? 60 : 48) + jitter * 0.2, now, 0.04);
+                    this.oscSaw.frequency.setTargetAtTime((overload ? 124 : 92) + jitter * 0.5, now, 0.04);
+                    this.oscHigh.frequency.setTargetAtTime((overload ? 370 : 235) + jitter * 1.4, now, 0.04);
+                    this.filter.frequency.setTargetAtTime((overload ? 1150 : 600) + jitter * 8, now, 0.04);
+                    this.gain.gain.setTargetAtTime(overload ? 0.6 : 0.35, now, 0.04);
+                },
+
+                stopBeam() {
+                    if (!this.active || !this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    try {
+                        this.gain.gain.cancelScheduledValues(now);
+                        this.gain.gain.setValueAtTime(Math.max(this.gain.gain.value, 0.001), now);
+                        this.gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                        const o1 = this.oscSub;
+                        const o2 = this.oscSaw;
+                        const o3 = this.oscHigh;
+                        setTimeout(function () {
+                            try { o1.stop(); o2.stop(); o3.stop(); } catch (e) {}
+                        }, 150);
+                    } catch (e) {}
+                    this.active = false;
+                },
+
+                playExplosion() {
+                    if (!state.soundOn || !this.ctx) return;
+                    if (this.ctx.state === 'suspended') {
+                        this.ctx.resume().catch(function () {});
+                    }
+                    const now = this.ctx.currentTime;
+                    const len = Math.floor(this.ctx.sampleRate * 0.4);
+                    const buffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < len; i++) {
+                        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
+                    }
+
+                    const noise = this.ctx.createBufferSource();
+                    noise.buffer = buffer;
+
+                    const lp = this.ctx.createBiquadFilter();
+                    lp.type = 'lowpass';
+                    lp.frequency.setValueAtTime(1150, now);
+                    lp.frequency.exponentialRampToValueAtTime(95, now + 0.38);
+
+                    const g = this.ctx.createGain();
+                    g.gain.setValueAtTime(0.55, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+
+                    noise.connect(lp);
+                    lp.connect(g);
+                    g.connect(this.master);
+                    noise.start(now);
+
+                    const boom = this.ctx.createOscillator();
+                    const bg = this.ctx.createGain();
+                    boom.type = 'sine';
+                    boom.frequency.setValueAtTime(115, now);
+                    boom.frequency.exponentialRampToValueAtTime(30, now + 0.32);
+                    bg.gain.setValueAtTime(0.45, now);
+                    bg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+                    boom.connect(bg);
+                    bg.connect(this.master);
+                    boom.start(now);
+                    boom.stop(now + 0.36);
+                }
+            };
+
+            // ---------------------------------------------------------
+            // Inicialización de ambiente apocalíptico
+            // ---------------------------------------------------------
+            function initEnvironment() {
+                embers = [];
+                const count = width < 640 ? 36 : 68;
+                for (let i = 0; i < count; i++) {
+                    embers.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        vx: -24 - Math.random() * 38,
+                        vy: -22 - Math.random() * 52,
+                        size: 1.2 + Math.random() * 2.5,
+                        alpha: 0.3 + Math.random() * 0.7,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+
+                smokePuffs = [];
+                for (let i = 0; i < 14; i++) {
+                    smokePuffs.push({
+                        x: Math.random() * width,
+                        y: groundY - 10 - Math.random() * 110,
+                        r: 70 + Math.random() * 120,
+                        vx: -14 - Math.random() * 20,
+                        alpha: 0.08 + Math.random() * 0.1
+                    });
+                }
+
+                cracks = [];
+                for (let i = 0; i < 8; i++) {
+                    const ang = (Math.PI * 0.05) + (i / 7) * Math.PI * 0.9;
+                    const len = 45 + Math.random() * 75;
+                    cracks.push({
+                        x1: 0,
+                        y1: 0,
+                        x2: Math.cos(ang) * len * 1.4,
+                        y2: Math.sin(ang) * len * 0.28,
+                        x3: Math.cos(ang + (Math.random() - 0.5) * 0.4) * len * 2.1,
+                        y3: Math.sin(ang) * len * 0.38
+                    });
+                }
+            }
+
+            // ---------------------------------------------------------
+            // Redimensionado responsivo
+            // ---------------------------------------------------------
+            function resize() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                groundY = height * 0.80;
+                cyclops.x = width < 640 ? Math.max(76, width * 0.20) : Math.max(150, width * 0.19);
+                cyclops.y = groundY + 4;
+                initEnvironment();
+            }
+
+            window.addEventListener('resize', resize);
+            resize();
+
+            // ---------------------------------------------------------
+            // Cálculo de velocidad agresiva de Centinelas
+            // ---------------------------------------------------------
+            function getSentinelSpeed(baseRandom) {
+                const isFrenetic = state.speedMode === 'frenetico';
+                const modeBase = isFrenetic ? 128 : 82;
+                const modeRand = isFrenetic ? 58 : 38;
+                const waveBoost = (state.wave - 1) * (isFrenetic ? 18 : 12);
+                return modeBase + baseRandom * modeRand + Math.min(120, waveBoost);
+            }
+
+            function createSentinel(startX) {
+                const scale = (width < 640 ? 0.68 : 1.0) * (0.88 + Math.random() * 0.24);
+                const maxHp = Math.round(115 * scale + (state.wave - 1) * 14);
+                const x = startX !== undefined ? startX : width + 60 + Math.random() * 140;
+                const baseRand = Math.random();
+
+                return {
+                    x: x,
+                    y: groundY + 6,
+                    scale: scale,
+                    w: 92 * scale,
+                    h: 195 * scale,
+                    baseRand: baseRand,
+                    speed: getSentinelSpeed(baseRand),
+                    hp: maxHp,
+                    maxHp: maxHp,
+                    heat: 0,
+                    hitFlash: 0,
+                    walkPhase: Math.random() * Math.PI * 2,
+                    dead: false
+                };
+            }
+
+            function refreshSentinelSpeeds() {
+                for (let i = 0; i < sentinels.length; i++) {
+                    sentinels[i].speed = getSentinelSpeed(sentinels[i].baseRand);
+                }
+            }
+
+            function resetWave() {
+                sentinels = [];
+                particles = [];
+                rings = [];
+                debrisList = [];
+                state.score = 0;
+                state.wave = 1;
+                scoreValueEl.textContent = '0';
+                waveValueEl.textContent = '1';
+
+                const baseX = width * 0.62;
+                const gap = width < 640 ? 125 : 195;
+                const count = width < 640 ? 2 : 3;
+                for (let i = 0; i < count; i++) {
+                    sentinels.push(createSentinel(baseX + i * gap));
+                }
+            }
+
+            resetWave();
+
+            // ---------------------------------------------------------
+            // Efectos de impacto y explosiones
+            // ---------------------------------------------------------
+            function spawnSparks(x, y, angle, overload) {
+                const count = overload ? 7 : 4;
+                for (let i = 0; i < count; i++) {
+                    const out = angle + Math.PI + (Math.random() - 0.5) * 2.2;
+                    const speed = 120 + Math.random() * (overload ? 340 : 220);
+                    particles.push({
+                        x: x,
+                        y: y,
+                        vx: Math.cos(out) * speed,
+                        vy: Math.sin(out) * speed,
+                        life: 0.22 + Math.random() * 0.28,
+                        maxLife: 0.5,
+                        size: 2 + Math.random() * (overload ? 4 : 2.5),
+                        color: Math.random() > 0.3 ? (overload ? '#fde047' : '#ff4d6d') : '#ffffff',
+                        gravity: false
+                    });
+                }
+            }
+
+            function spawnSentinelExplosion(s, overload) {
+                audio.playExplosion();
+                const cx = s.x;
+                const cy = s.y - s.h * 0.52;
+                state.shake = Math.min(28, state.shake + (overload ? 18 : 13));
+
+                rings.push({
+                    x: cx,
+                    y: cy,
+                    r: 18,
+                    maxR: s.h * (overload ? 1.55 : 1.25),
+                    life: 0.45,
+                    maxLife: 0.45,
+                    color: overload ? '#fde047' : '#ff2a44'
+                });
+
+                const sparkCount = overload ? 48 : 32;
+                for (let i = 0; i < sparkCount; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 90 + Math.random() * (overload ? 420 : 300);
+                    particles.push({
+                        x: cx + (Math.random() - 0.5) * s.w * 0.5,
+                        y: cy + (Math.random() - 0.5) * s.h * 0.4,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd - 60,
+                        life: 0.38 + Math.random() * 0.6,
+                        maxLife: 0.98,
+                        size: 2.5 + Math.random() * 5.2,
+                        color: i % 3 === 0 ? '#fef08a' : (i % 2 === 0 ? '#ff1e42' : '#c084fc'),
+                        gravity: true
+                    });
+                }
+
+                for (let i = 0; i < 16; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 100 + Math.random() * 290;
+                    debrisList.push({
+                        x: cx + (Math.random() - 0.5) * s.w * 0.6,
+                        y: cy + (Math.random() - 0.5) * s.h * 0.5,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd - 140,
+                        rot: Math.random() * Math.PI * 2,
+                        vrot: (Math.random() - 0.5) * 14,
+                        w: (10 + Math.random() * 18) * s.scale,
+                        h: (6 + Math.random() * 12) * s.scale,
+                        color: i % 2 === 0 ? '#4c1d95' : '#334155',
+                        life: 1.1 + Math.random() * 0.8,
+                        maxLife: 1.9
+                    });
+                }
+            }
+
+            // ---------------------------------------------------------
+            // Intersección Rayo vs Centinelas
+            // ---------------------------------------------------------
+            function traceBeam(ox, oy, angle) {
+                const dx = Math.cos(angle);
+                const dy = Math.sin(angle);
+                let bestDist = Math.hypot(width, height) * 1.3;
+                let hitSentinel = null;
+
+                for (let i = 0; i < sentinels.length; i++) {
+                    const s = sentinels[i];
+                    if (s.dead) continue;
+
+                    const minX = s.x - s.w * 0.48;
+                    const maxX = s.x + s.w * 0.48;
+                    const minY = s.y - s.h;
+                    const maxY = s.y;
+
+                    const invX = dx !== 0 ? 1 / dx : 1e9;
+                    const invY = dy !== 0 ? 1 / dy : 1e9;
+
+                    const t1 = (minX - ox) * invX;
+                    const t2 = (maxX - ox) * invX;
+                    const t3 = (minY - oy) * invY;
+                    const t4 = (maxY - oy) * invY;
+
+                    const tmin = Math.max(Math.min(t1, t2), Math.min(t3, t4));
+                    const tmax = Math.min(Math.max(t1, t2), Math.max(t3, t4));
+
+                    if (tmax >= 0 && tmin <= tmax && tmin > 0 && tmin < bestDist) {
+                        bestDist = tmin;
+                        hitSentinel = s;
+                    }
+                }
+
+                if (dx > 0.0001) bestDist = Math.min(bestDist, (width - ox) / dx);
+                if (dx < -0.0001) bestDist = Math.min(bestDist, -ox / dx);
+                if (dy > 0.0001) bestDist = Math.min(bestDist, (height - oy) / dy);
+                if (dy < -0.0001) bestDist = Math.min(bestDist, -oy / dy);
+
+                bestDist = Math.max(16, bestDist);
+
+                return {
+                    x: ox + dx * bestDist,
+                    y: oy + dy * bestDist,
+                    dist: bestDist,
+                    sentinel: hitSentinel
+                };
+            }
+
+            // ---------------------------------------------------------
+            // Actualización de la simulación
+            // ---------------------------------------------------------
+            function update(dt) {
+                state.time += dt;
+
+                const baseLean = state.firing ? (state.overload ? -10 : -5) : 0;
+                cyclops.headX = cyclops.x + 12 + baseLean;
+                cyclops.headY = cyclops.y - 102;
+
+                let desired = Math.atan2(state.pointerY - cyclops.headY, state.pointerX - cyclops.headX);
+                if (desired > Math.PI * 0.35) desired = Math.PI * 0.35;
+                if (desired < -Math.PI * 0.52) desired = -Math.PI * 0.52;
+                cyclops.angle += (desired - cyclops.angle) * Math.min(1, dt * 16);
+
+                cyclops.visorX = cyclops.headX + Math.cos(cyclops.angle) * 28;
+                cyclops.visorY = cyclops.headY + Math.sin(cyclops.angle) * 28;
+
+                if (state.firing) {
+                    const ov = state.overload;
+                    state.ambientGlow = Math.min(1, state.ambientGlow + dt * 6);
+                    cyclops.recoil = Math.min(ov ? 10 : 5, cyclops.recoil + dt * 36);
+                    state.shake = Math.max(state.shake, ov ? 7.5 : 3.2);
+                    audio.startBeam(ov);
+                    audio.updateBeam(ov);
+
+                    const hit = traceBeam(cyclops.visorX, cyclops.visorY, cyclops.angle);
+                    state.beamHit = hit;
+                    spawnSparks(hit.x, hit.y, cyclops.angle, ov);
+
+                    if (hit.sentinel) {
+                        const s = hit.sentinel;
+                        const dps = ov ? 290 : 125;
+                        s.hp -= dps * dt;
+                        s.heat = Math.min(1, s.heat + dt * (ov ? 4.0 : 2.0));
+                        s.hitFlash = 1;
+                        // Empuje concusivo del rayo para contener la carga rápida
+                        s.x += (ov ? 105 : 48) * dt;
+
+                        if (s.hp <= 0 && !s.dead) {
+                            s.dead = true;
+                            state.score += 1;
+                            scoreValueEl.textContent = String(state.score);
+
+                            // Nueva oleada cada 4 Centinelas destruidos (aceleración progresiva)
+                            const newWave = Math.floor(state.score / 4) + 1;
+                            if (newWave > state.wave) {
+                                state.wave = newWave;
+                                waveValueEl.textContent = String(state.wave);
+                                refreshSentinelSpeeds();
+                            }
+
+                            spawnSentinelExplosion(s, ov);
+                        }
+                    }
+                } else {
+                    state.ambientGlow = Math.max(0, state.ambientGlow - dt * 5);
+                    cyclops.recoil = Math.max(0, cyclops.recoil - dt * 16);
+                    state.beamHit = null;
+                    audio.stopBeam();
+                }
+
+                state.shake = Math.max(0, state.shake - dt * 24);
+
+                // Avance frenético de los Centinelas
+                for (let i = 0; i < sentinels.length; i++) {
+                    const s = sentinels[i];
+                    if (s.dead) continue;
+                    s.walkPhase += dt * (s.speed * 0.115);
+                    s.x -= s.speed * dt;
+                    s.heat = Math.max(0, s.heat - dt * 0.45);
+                    s.hitFlash = Math.max(0, s.hitFlash - dt * 7);
+
+                    if (s.x < cyclops.x + 112) {
+                        s.x = cyclops.x + 112;
+                        state.shake = Math.max(state.shake, 5.5);
+                    }
+                }
+                sentinels = sentinels.filter(function (s) { return !s.dead; });
+
+                // Reponer oleada agresivamente
+                const isFrenetic = state.speedMode === 'frenetico';
+                const maxOnScreen = width < 640 ? (isFrenetic ? 3 : 2) : (isFrenetic ? 4 : 3);
+                const spawnInterval = isFrenetic ? 0.68 : 0.98;
+                if (sentinels.length < maxOnScreen) {
+                    state.spawnTimer += dt;
+                    if (state.spawnTimer > spawnInterval) {
+                        state.spawnTimer = 0;
+                        sentinels.push(createSentinel());
+                    }
+                }
+
+                // Brasas flotantes
+                for (let i = 0; i < embers.length; i++) {
+                    const e = embers[i];
+                    e.phase += dt * 3.4;
+                    e.x += (e.vx + Math.sin(e.phase) * 20) * dt;
+                    e.y += e.vy * dt;
+                    if (e.y < -10 || e.x < -10) {
+                        e.x = width * Math.random() + width * 0.15;
+                        e.y = height + 10;
+                    }
+                }
+
+                // Humo
+                for (let i = 0; i < smokePuffs.length; i++) {
+                    const sm = smokePuffs[i];
+                    sm.x += sm.vx * dt;
+                    if (sm.x + sm.r < -20) sm.x = width + sm.r;
+                }
+
+                // Partículas
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.life -= dt;
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    if (p.gravity) p.vy += 420 * dt;
+                    else { p.vx *= 0.94; p.vy *= 0.94; }
+                }
+                particles = particles.filter(function (p) { return p.life > 0; });
+
+                // Escombros
+                for (let i = 0; i < debrisList.length; i++) {
+                    const d = debrisList[i];
+                    d.life -= dt;
+                    d.x += d.vx * dt;
+                    d.y += d.vy * dt;
+                    d.vy += 520 * dt;
+                    d.rot += d.vrot * dt;
+                    if (d.y > groundY + 8) {
+                        d.y = groundY + 8;
+                        d.vy *= -0.35;
+                        d.vx *= 0.72;
+                    }
+                }
+                debrisList = debrisList.filter(function (d) { return d.life > 0; });
+
+                // Ondas
+                for (let i = 0; i < rings.length; i++) {
+                    const r = rings[i];
+                    r.life -= dt;
+                    r.r = r.maxR * (1 - r.life / r.maxLife);
+                }
+                rings = rings.filter(function (r) { return r.life > 0; });
+            }
+
+            // ---------------------------------------------------------
+            // Renderizado del entorno apocalíptico
+            // ---------------------------------------------------------
+            function drawEnvironment() {
+                const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+                sky.addColorStop(0, '#0d0618');
+                sky.addColorStop(0.45, '#2b0b1f');
+                sky.addColorStop(0.78, '#581224');
+                sky.addColorStop(1, '#260914');
+                ctx.fillStyle = sky;
+                ctx.fillRect(0, 0, width, groundY + 4);
+
+                // Silueta de ciudad en ruinas
+                ctx.fillStyle = '#120714';
+                const bCount = 12;
+                const bw = width / bCount;
+                for (let i = 0; i < bCount; i++) {
+                    const bh = 70 + ((i * 53) % 130);
+                    ctx.fillRect(i * bw, groundY - bh, bw + 2, bh);
+                }
+
+                // Humo bajo
+                for (let i = 0; i < smokePuffs.length; i++) {
+                    const sm = smokePuffs[i];
+                    const g = ctx.createRadialGradient(sm.x, sm.y, 10, sm.x, sm.y, sm.r);
+                    g.addColorStop(0, 'rgba(35, 16, 28, ' + sm.alpha + ')');
+                    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctx.fillStyle = g;
+                    ctx.beginPath();
+                    ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Resplandor ambiental del rayo
+                if (state.ambientGlow > 0.01) {
+                    const boost = state.overload ? 1.5 : 1.0;
+                    const g = ctx.createRadialGradient(
+                        cyclops.visorX, cyclops.visorY, 10,
+                        cyclops.visorX, cyclops.visorY, width * 0.78
+                    );
+                    g.addColorStop(0, 'rgba(255, 20, 55, ' + (0.28 * state.ambientGlow * boost) + ')');
+                    g.addColorStop(0.5, 'rgba(180, 10, 40, ' + (0.11 * state.ambientGlow * boost) + ')');
+                    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctx.fillStyle = g;
+                    ctx.fillRect(0, 0, width, height);
+                }
+
+                // Suelo agrietado
+                const floorGrad = ctx.createLinearGradient(0, groundY, 0, height);
+                floorGrad.addColorStop(0, '#1e0d18');
+                floorGrad.addColorStop(0.35, '#11070e');
+                floorGrad.addColorStop(1, '#070306');
+                ctx.fillStyle = floorGrad;
+                ctx.fillRect(0, groundY, width, height - groundY);
+
+                ctx.strokeStyle = 'rgba(244, 63, 94, 0.25)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, groundY);
+                ctx.lineTo(width, groundY);
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(cyclops.x, groundY + 4);
+                ctx.strokeStyle = state.firing ? 'rgba(255, 65, 90, 0.65)' : 'rgba(15, 5, 10, 0.9)';
+                ctx.lineWidth = 2.2;
+                for (let i = 0; i < cracks.length; i++) {
+                    const c = cracks[i];
+                    ctx.beginPath();
+                    ctx.moveTo(c.x1, c.y1);
+                    ctx.lineTo(c.x2, c.y2);
+                    ctx.lineTo(c.x3, c.y3);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // ---------------------------------------------------------
+            // Renderizado de Centinela gigante
+            // ---------------------------------------------------------
+            function drawSentinel(s) {
+                const stride = Math.sin(s.walkPhase) * 14 * s.scale;
+                const bob = Math.abs(Math.cos(s.walkPhase)) * 7 * s.scale;
+
+                ctx.save();
+                ctx.translate(s.x, s.y - bob);
+
+                // Sombra
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+                ctx.beginPath();
+                ctx.ellipse(0, bob + 4, s.w * 0.55, 11 * s.scale, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (s.heat > 0.08) {
+                    ctx.shadowColor = '#ff2a44';
+                    ctx.shadowBlur = 24 * s.heat;
+                }
+
+                const sc = s.scale;
+                const hull = s.hitFlash > 0.2 ? '#ffe4e6' : '#311b52';
+                const armor = s.hitFlash > 0.2 ? '#ffffff' : '#1e293b';
+                const trim = s.heat > 0.35 ? '#fb923c' : '#9333ea';
+
+                // Piernas
+                ctx.fillStyle = armor;
+                ctx.strokeStyle = trim;
+                ctx.lineWidth = 2 * sc;
+                ctx.beginPath();
+                ctx.roundRect(4 * sc + stride, -76 * sc, 24 * sc, 78 * sc, 6 * sc);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = hull;
+                ctx.beginPath();
+                ctx.roundRect(-26 * sc - stride, -78 * sc, 26 * sc, 80 * sc, 6 * sc);
+                ctx.fill();
+                ctx.stroke();
+
+                // Torso
+                ctx.fillStyle = hull;
+                ctx.beginPath();
+                ctx.moveTo(-36 * sc, -74 * sc);
+                ctx.lineTo(-46 * sc, -148 * sc);
+                ctx.lineTo(46 * sc, -148 * sc);
+                ctx.lineTo(36 * sc, -74 * sc);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Placa pectoral
+                ctx.fillStyle = armor;
+                ctx.beginPath();
+                ctx.roundRect(-30 * sc, -138 * sc, 60 * sc, 48 * sc, 8 * sc);
+                ctx.fill();
+                ctx.stroke();
+
+                // Núcleo pectoral
+                ctx.save();
+                ctx.fillStyle = '#ff0055';
+                ctx.shadowColor = '#ff0055';
+                ctx.shadowBlur = 16;
+                ctx.beginPath();
+                ctx.arc(-2 * sc, -114 * sc, 11 * sc, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffe4e6';
+                ctx.beginPath();
+                ctx.arc(-2 * sc, -114 * sc, 4.5 * sc, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // Brazos
+                ctx.fillStyle = hull;
+                ctx.beginPath();
+                ctx.roundRect(-58 * sc, -142 * sc, 20 * sc, 66 * sc, 6 * sc);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = armor;
+                ctx.beginPath();
+                ctx.roundRect(38 * sc, -138 * sc, 18 * sc, 62 * sc, 6 * sc);
+                ctx.fill();
+                ctx.stroke();
+
+                // Cabeza
+                ctx.fillStyle = hull;
+                ctx.beginPath();
+                ctx.roundRect(-22 * sc, -186 * sc, 44 * sc, 42 * sc, 8 * sc);
+                ctx.fill();
+                ctx.stroke();
+
+                // Ojos rojos
+                ctx.save();
+                ctx.fillStyle = '#ff1e42';
+                ctx.shadowColor = '#ff1e42';
+                ctx.shadowBlur = 12;
+                ctx.fillRect(-15 * sc, -170 * sc, 11 * sc, 6 * sc);
+                ctx.fillRect(2 * sc, -170 * sc, 11 * sc, 6 * sc);
+                ctx.restore();
+
+                // Grietas incandescentes por daño
+                const dmgRatio = 1 - Math.max(0, s.hp / s.maxHp);
+                if (dmgRatio > 0.25) {
+                    ctx.strokeStyle = dmgRatio > 0.6 ? '#fde047' : '#ff4d6d';
+                    ctx.lineWidth = 2 * sc;
+                    ctx.beginPath();
+                    ctx.moveTo(-20 * sc, -130 * sc);
+                    ctx.lineTo(-4 * sc, -110 * sc);
+                    ctx.lineTo(14 * sc, -96 * sc);
+                    ctx.stroke();
+                }
+
+                // Barra de daño
+                if (s.hp < s.maxHp) {
+                    const bw = 72 * sc;
+                    const ratio = Math.max(0, s.hp / s.maxHp);
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = 'rgba(0,0,0,0.75)';
+                    ctx.fillRect(-bw / 2, -s.h - 10, bw, 5);
+                    ctx.fillStyle = ratio > 0.45 ? '#c084fc' : '#ff1e42';
+                    ctx.fillRect(-bw / 2, -s.h - 10, bw * ratio, 5);
+                }
+
+                ctx.restore();
+            }
+
+            // ---------------------------------------------------------
+            // Renderizado de Cíclope en pose arrodillada de sacrificio
+            // ---------------------------------------------------------
+            function drawCyclopsKneeling() {
+                const lean = state.firing ? (state.overload ? -10 : -5) : 0;
+                const x = cyclops.x + lean * 0.4 - Math.cos(cyclops.angle) * (cyclops.recoil * 0.45);
+                const y = cyclops.y;
+
+                ctx.save();
+                ctx.translate(x, y);
+
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.68)';
+                ctx.beginPath();
+                ctx.ellipse(-6, 4, 62, 12, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                const blue = '#0f2b66';
+                const lightBlue = '#38bdf8';
+                const yellow = '#facc15';
+
+                // Pierna trasera arrodillada
+                ctx.fillStyle = '#091b42';
+                ctx.strokeStyle = lightBlue;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(-48, -16, 46, 18, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = yellow;
+                ctx.beginPath();
+                ctx.roundRect(-60, -18, 22, 20, 5);
+                ctx.fill();
+
+                // Pierna delantera flexionada
+                ctx.fillStyle = blue;
+                ctx.beginPath();
+                ctx.roundRect(-10, -52, 42, 22, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.roundRect(14, -46, 22, 46, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = yellow;
+                ctx.beginPath();
+                ctx.roundRect(12, -16, 30, 18, 5);
+                ctx.fill();
+
+                // Torso
+                ctx.save();
+                ctx.translate(-8, -42);
+                ctx.rotate(state.firing ? (state.overload ? -0.18 : -0.11) : -0.04);
+
+                ctx.fillStyle = blue;
+                ctx.strokeStyle = state.firing ? '#fda4af' : lightBlue;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(-22, 4);
+                ctx.lineTo(-18, -56);
+                ctx.lineTo(30, -54);
+                ctx.lineTo(24, 6);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Correas en X
+                ctx.fillStyle = yellow;
+                ctx.beginPath();
+                ctx.moveTo(-14, -55);
+                ctx.lineTo(-2, -55);
+                ctx.lineTo(20, 5);
+                ctx.lineTo(8, 5);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(16, -54);
+                ctx.lineTo(26, -54);
+                ctx.lineTo(-14, 5);
+                ctx.lineTo(-22, 5);
+                ctx.closePath();
+                ctx.fill();
+
+                // Insignia "X"
+                ctx.fillStyle = '#0f172a';
+                ctx.strokeStyle = yellow;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(6, -24, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(1, -29); ctx.lineTo(11, -19);
+                ctx.moveTo(11, -29); ctx.lineTo(1, -19);
+                ctx.stroke();
+
+                // Brazo izquierdo apoyado en el suelo
+                ctx.fillStyle = '#091b42';
+                ctx.strokeStyle = lightBlue;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(-18, -46);
+                ctx.lineTo(-42, -12);
+                ctx.lineTo(-34, 42);
+                ctx.lineTo(-22, 42);
+                ctx.lineTo(-28, -8);
+                ctx.lineTo(-4, -36);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = yellow;
+                ctx.beginPath();
+                ctx.roundRect(-40, 36, 20, 10, 4);
+                ctx.fill();
+
+                ctx.restore();
+
+                // Cabeza siguiendo el cursor
+                ctx.save();
+                ctx.translate(12 + lean * 0.6, -102);
+                ctx.rotate(cyclops.angle);
+
+                ctx.fillStyle = '#153b8a';
+                ctx.strokeStyle = state.firing ? '#fda4af' : '#60a5fa';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 22, 26, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#e5b89b';
+                ctx.beginPath();
+                ctx.arc(6, 9, 14, 0, Math.PI * 0.85);
+                ctx.lineTo(0, 22);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#4a2e19';
+                ctx.beginPath();
+                ctx.moveTo(-18, -12);
+                ctx.quadraticCurveTo(-2, -32, 14, -22);
+                ctx.quadraticCurveTo(18, -12, 8, -10);
+                ctx.closePath();
+                ctx.fill();
+
+                // Visor de cuarzo rubí
+                ctx.fillStyle = yellow;
+                ctx.strokeStyle = '#92400e';
+                ctx.lineWidth = 1.5;
+                ctx.fillRect(-16, -10, 42, 15);
+                ctx.strokeRect(-16, -10, 42, 15);
+
+                ctx.save();
+                ctx.shadowColor = state.overload ? '#ff003c' : '#ff1e42';
+                ctx.shadowBlur = state.firing ? (state.overload ? 34 : 20) : 10;
+                ctx.fillStyle = state.firing ? '#fff0f3' : '#dc2626';
+                ctx.fillRect(6, -7, 22, 9);
+                ctx.restore();
+
+                // Mano derecha sujetando el visor
+                ctx.fillStyle = yellow;
+                ctx.strokeStyle = '#92400e';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(-2, -16, 12, 16, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.restore();
+                ctx.restore();
+            }
+
+            // ---------------------------------------------------------
+            // Renderizado del rayo óptico
+            // ---------------------------------------------------------
+            function drawBeam() {
+                if (!state.firing || !state.beamHit) return;
+
+                const ox = cyclops.visorX;
+                const oy = cyclops.visorY;
+                const tx = state.beamHit.x;
+                const ty = state.beamHit.y;
+                const ov = state.overload;
+                const flicker = Math.sin(state.time * 90) * (ov ? 7 : 3);
+
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.lineCap = 'round';
+
+                ctx.strokeStyle = ov ? 'rgba(255, 0, 45, 0.5)' : 'rgba(244, 20, 55, 0.38)';
+                ctx.lineWidth = (ov ? 82 : 38) + flicker;
+                ctx.beginPath();
+                ctx.moveTo(ox, oy);
+                ctx.lineTo(tx, ty);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#ff1e42';
+                ctx.lineWidth = (ov ? 36 : 16) + flicker * 0.5;
+                ctx.beginPath();
+                ctx.moveTo(ox, oy);
+                ctx.lineTo(tx, ty);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = (ov ? 14 : 6) + flicker * 0.25;
+                ctx.beginPath();
+                ctx.moveTo(ox, oy);
+                ctx.lineTo(tx, ty);
+                ctx.stroke();
+
+                // Ondas concéntricas de choque
+                const dist = state.beamHit.dist;
+                const dx = (tx - ox) / dist;
+                const dy = (ty - oy) / dist;
+                const count = ov ? 7 : 5;
+                ctx.strokeStyle = ov ? 'rgba(254, 240, 138, 0.85)' : 'rgba(255, 180, 195, 0.7)';
+                ctx.lineWidth = ov ? 3 : 2;
+                for (let i = 0; i < count; i++) {
+                    const p = ((state.time * (ov ? 5.5 : 3.6) + i / count) % 1);
+                    const wx = ox + dx * p * dist;
+                    const wy = oy + dy * p * dist;
+                    ctx.save();
+                    ctx.translate(wx, wy);
+                    ctx.rotate(cyclops.angle);
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 5, (ov ? 32 : 16) + p * 12, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Fogonazo en el visor
+                const mr = ov ? 48 : 26;
+                const mg = ctx.createRadialGradient(ox, oy, 2, ox, oy, mr);
+                mg.addColorStop(0, '#ffffff');
+                mg.addColorStop(0.35, '#ff4d6d');
+                mg.addColorStop(1, 'rgba(255, 0, 40, 0)');
+                ctx.fillStyle = mg;
+                ctx.beginPath();
+                ctx.arc(ox, oy, mr, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Impacto
+                const ir = (ov ? 70 : 38) + Math.random() * 14;
+                const ig = ctx.createRadialGradient(tx, ty, 3, tx, ty, ir);
+                ig.addColorStop(0, '#ffffff');
+                ig.addColorStop(0.3, ov ? '#fde047' : '#ff4d6d');
+                ig.addColorStop(1, 'rgba(255, 0, 40, 0)');
+                ctx.fillStyle = ig;
+                ctx.beginPath();
+                ctx.arc(tx, ty, ir, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            // ---------------------------------------------------------
+            // Renderizado de partículas, escombros y mira
+            // ---------------------------------------------------------
+            function drawEffects() {
+                for (let i = 0; i < embers.length; i++) {
+                    const e = embers[i];
+                    ctx.fillStyle = 'rgba(255, 110, 60, ' + e.alpha + ')';
+                    ctx.beginPath();
+                    ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                for (let i = 0; i < rings.length; i++) {
+                    const r = rings[i];
+                    const a = Math.max(0, r.life / r.maxLife);
+                    ctx.save();
+                    ctx.strokeStyle = r.color;
+                    ctx.globalAlpha = a;
+                    ctx.lineWidth = 5 * a;
+                    ctx.beginPath();
+                    ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                for (let i = 0; i < debrisList.length; i++) {
+                    const d = debrisList[i];
+                    const a = Math.max(0, d.life / d.maxLife);
+                    ctx.save();
+                    ctx.translate(d.x, d.y);
+                    ctx.rotate(d.rot);
+                    ctx.globalAlpha = a;
+                    ctx.fillStyle = d.color;
+                    ctx.fillRect(-d.w / 2, -d.h / 2, d.w, d.h);
+                    ctx.restore();
+                }
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    const a = Math.max(0, p.life / p.maxLife);
+                    ctx.save();
+                    ctx.globalAlpha = a;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                ctx.save();
+                ctx.translate(state.pointerX, state.pointerY);
+                ctx.strokeStyle = state.firing ? '#ff1e42' : 'rgba(253, 164, 175, 0.78)';
+                ctx.lineWidth = 1.5;
+                const rad = state.firing ? 16 : 11;
+                ctx.beginPath();
+                ctx.arc(0, 0, rad, 0, Math.PI * 2);
+                ctx.moveTo(-rad - 5, 0); ctx.lineTo(-rad + 3, 0);
+                ctx.moveTo(rad - 3, 0); ctx.lineTo(rad + 5, 0);
+                ctx.moveTo(0, -rad - 5); ctx.lineTo(0, -rad + 3);
+                ctx.moveTo(0, rad - 3); ctx.lineTo(0, rad + 5);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // ---------------------------------------------------------
+            // Bucle principal
+            // ---------------------------------------------------------
+            let lastTime = performance.now();
+            function loop(now) {
+                const dt = Math.min(0.05, (now - lastTime) / 1000);
+                lastTime = now;
+
+                update(dt);
+
+                ctx.save();
+                if (state.shake > 0.2) {
+                    ctx.translate((Math.random() - 0.5) * state.shake * 2, (Math.random() - 0.5) * state.shake * 2);
+                }
+
+                drawEnvironment();
+                for (let i = 0; i < sentinels.length; i++) {
+                    drawSentinel(sentinels[i]);
+                }
+                drawBeam();
+                drawCyclopsKneeling();
+                drawEffects();
+
+                ctx.restore();
+                requestAnimationFrame(loop);
+            }
+
+            // ---------------------------------------------------------
+            // Eventos de interacción y controles
+            // ---------------------------------------------------------
+            function hideHint() {
+                if (!state.interacted) {
+                    state.interacted = true;
+                    hintBar.style.opacity = '0';
+                }
+            }
+
+            canvas.addEventListener('pointerdown', function (e) {
+                e.preventDefault();
+                hideHint();
+                state.pointerX = e.clientX;
+                state.pointerY = e.clientY;
+                state.firing = true;
+            });
+
+            window.addEventListener('pointermove', function (e) {
+                state.pointerX = e.clientX;
+                state.pointerY = e.clientY;
+            });
+
+            window.addEventListener('pointerup', function () {
+                state.firing = false;
+            });
+
+            window.addEventListener('pointercancel', function () {
+                state.firing = false;
+            });
+
+            window.addEventListener('keydown', function (e) {
+                if (e.code === 'Space' && !e.repeat) {
+                    e.preventDefault();
+                    hideHint();
+                    state.firing = true;
+                }
+            });
+
+            window.addEventListener('keyup', function (e) {
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    state.firing = false;
+                }
+            });
+
+            speedFastBtn.addEventListener('click', function () {
+                state.speedMode = 'rapido';
+                speedFastBtn.classList.add('active-fast');
+                speedFreneticBtn.classList.remove('active-frenetic');
+                refreshSentinelSpeeds();
+            });
+
+            speedFreneticBtn.addEventListener('click', function () {
+                state.speedMode = 'frenetico';
+                speedFreneticBtn.classList.add('active-frenetic');
+                speedFastBtn.classList.remove('active-fast');
+                refreshSentinelSpeeds();
+            });
+
+            overloadBtn.addEventListener('click', function () {
+                state.overload = !state.overload;
+                overloadBtn.classList.toggle('btn-overload-active', state.overload);
+                overloadBtn.textContent = state.overload ? 'Sobrecarga Final: ON' : 'Sobrecarga Final';
+            });
+
+            resetBtn.addEventListener('click', function () {
+                resetWave();
+            });
+
+            soundBtn.addEventListener('click', function () {
+                state.soundOn = !state.soundOn;
+                if (state.soundOn) {
+                    audio.init();
+                    soundBtn.textContent = 'Sonido: ON';
+                    soundBtn.classList.add('btn-sound-on');
+                } else {
+                    audio.stopBeam();
+                    soundBtn.textContent = 'Sonido: OFF';
+                    soundBtn.classList.remove('btn-sound-on');
+                }
+            });
+
+            requestAnimationFrame(loop);
+        })();
+    </script>
+</body>
+</html>
